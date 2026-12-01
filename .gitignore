@@ -1,0 +1,19 @@
+# Secrets
+.env
+*.env
+
+# Personal data - conversation logs and vector memory
+logs/
+memory_db/
+
+# Model weights
+*.pt
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Editor
+.vscode/

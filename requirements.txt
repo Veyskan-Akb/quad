@@ -1,0 +1,11 @@
+anthropic==0.100.0
+chromadb==1.5.9
+fastapi==0.139.0
+numpy==2.4.4
+openai-whisper==20250625
+opencv-python==5.0.0.93
+python-dotenv==1.2.2
+sounddevice==0.5.5
+tavily-python==0.7.26
+ultralytics==8.4.90
+uvicorn==0.46.0
