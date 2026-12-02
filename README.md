@@ -4,26 +4,42 @@ A voice-driven AI assistant with perception and persistent memory.
 Speak to it through a microphone; it transcribes, reasons, calls
 tools when needed, and answers out loud.
 
-## Status
+## Current status
 
-Work in progress. See *Working* and *Not yet working* below.
+Work in progress, built and maintained by one person.
 
-### Working
-- TODO
+**Working**
+- Voice conversation — speak into the mic, get a spoken reply back
+  (Whisper for speech-to-text, macOS `say` for text-to-speech)
+- Natural turn-taking — silence detection ends your turn, and the
+  assistant does not transcribe its own voice
+- Long-term memory — stores, retrieves, edits, deletes and summarizes
+  facts across sessions, persisted in ChromaDB between runs
+- Web search — live lookups for current information via Tavily
+- Time awareness, garbled-input filtering, and conversation logging
+  to timestamped files
 
-### Not yet working
-- TODO
+**Partially working**
+- Vision — the camera opens and object detection runs, but detected
+  objects are not yet fed into the assistant's responses reliably
+- Dashboard — the live web UI exists but is unfinished
+
+**Not started**
+- Voice interrupt (saying "stop" mid-response)
+- Physical / simulation layer (ROS 2 + Webots)
 
 ## How it works
 
-1. Audio is captured from the microphone and transcribed with Whisper.
-2. The transcript goes to Claude with a tool-calling system prompt.
-3. The model decides which tools to call: memory read/write, scene
+1. Audio is captured from the microphone; silence detection marks the
+   end of the user's turn.
+2. The utterance is transcribed with Whisper.
+3. The transcript goes to Claude with a tool-calling system prompt.
+4. The model decides which tools to call: memory read/write, scene
    description, web search, time, shutdown.
-4. Relevant past interactions are retrieved from a ChromaDB vector
+5. Relevant past interactions are retrieved from a ChromaDB vector
    store and added to the context.
-5. The reply is spoken through the macOS `say` command.
-6. A FastAPI dashboard exposes live state.
+6. The reply is spoken through the macOS `say` command.
+7. A FastAPI dashboard exposes live state.
 
 ## Stack
 
@@ -55,16 +71,20 @@ The YOLO weights (`yolov8n.pt`) download automatically on first run.
 - **All configuration in one module.** `shared_core/config.py` holds
   every setting, including the system prompt. Changing the model or a
   threshold is a one-line edit in one place.
-- **Secrets never in source.** Keys are read from the environment
-  with `python-dotenv`, so the repository carries no credentials.
-- **Subprocess calls use list arguments, never `shell=True`.** No
-  shell interprets the spoken text, so its content cannot be executed
-  as a command.
+- **Secrets never in source.** Keys are read from the environment with
+  `python-dotenv`, so the repository carries no credentials.
+- **The assistant must not hear itself.** A voice loop that transcribes
+  its own output talks to itself forever, so capture is gated around
+  playback and short, garbled transcripts are discarded rather than
+  sent to the model.
+- **Subprocess calls use list arguments, never `shell=True`.** No shell
+  interprets the spoken text, so its content cannot be executed as a
+  command.
 - **Exponential backoff with jitter** on API errors, so repeated
   failures do not retry in lockstep.
 - **Memory is a vector store, not a transcript.** Retrieval is by
-  semantic similarity, so the model gets the relevant handful of past
-  interactions rather than the whole history.
+  semantic similarity, so the model receives the relevant handful of
+  past interactions rather than the whole history.
 
 ## Security
 
